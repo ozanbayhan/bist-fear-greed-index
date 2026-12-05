@@ -1,0 +1,40 @@
+[project]
+name = "bist-fear-greed"
+version = "0.1.0"
+description = "BIST Fear & Greed Index: a daily 0-100 sentiment gauge for Borsa Istanbul, built from seven free market indicators"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Ozan Bayhan", email = "152163098+ozanbayhan@users.noreply.github.com" }
+]
+keywords = ["bist", "borsa-istanbul", "fear-and-greed", "sentiment", "market-sentiment", "turkey", "quant-finance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Natural Language :: English",
+    "Natural Language :: Turkish",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2",
+    "yfinance>=1.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ozanbayhan/bist-fear-greed-index"
+
+[project.scripts]
+bist-fgi = "bist_fear_greed.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.27,<0.10.0"]
+build-backend = "uv_build"
