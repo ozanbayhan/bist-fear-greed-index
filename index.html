@@ -112,6 +112,33 @@ footer { color: var(--text-2); font-size: 12px; margin-top: 24px; line-height: 1
 footer a, .sub a { color: inherit; }
 .err { color: var(--z0); }
 .full { grid-column: 1 / -1; }
+/* ---- mobile / narrow ---- */
+.compare div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.compare .cl { white-space: nowrap; }
+.compare .zn { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.asof span { white-space: nowrap; }
+.legend span, .ranges button, .lang button, th, td { white-space: nowrap; }
+@media (max-width: 560px) {
+  .wrap { padding: 20px 14px 40px; }
+  .card { padding: 16px; }
+  h1 { font-size: 21px; }
+  .compare { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  .comp { grid-template-columns: minmax(96px, 120px) 1fr 36px; }
+  .hist-head { flex-direction: column; align-items: stretch; }
+  .period-tools { flex-direction: column; align-items: stretch; }
+  .ranges { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .ranges button { padding: 8px 4px; }
+  .custom.on { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .custom input { width: 100%; min-width: 0; }
+  .period-info { display: grid; grid-template-columns: 1fr; gap: 3px; }
+  .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+  .grid > * { min-width: 0; }
+  #chart { height: 240px; }
+}
+@media (max-width: 380px) {
+  .legend { grid-template-columns: 1fr; }
+}
+.period-info span { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -296,7 +323,7 @@ footer a, .sub a { color: inherit; }
     });
     [0, 25, 45, 55, 75, 100].forEach((v) => {
       const [x, y] = pt(v, R + w / 2 + 10);
-      const tx = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 10, fill: css("--text-2") });
+      const tx = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 11, fill: css("--text-2") });
       tx.textContent = v; g.appendChild(tx);
     });
     const [nx, ny] = pt(latest.value, R - w / 2 - 8);
@@ -311,12 +338,12 @@ footer a, .sub a { color: inherit; }
     lab.querySelector(".dot").style.background = css(z.v);
     lab.lastElementChild.textContent = z[lang];
     const gen = new Date(latest.generated_at);
-    document.getElementById("asof").textContent =
-      `${t().asof} ${fmtDate(latest.date)} · ${t().updated} ${gen.toLocaleString(t().locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+    document.getElementById("asof").innerHTML =
+      `<span>${t().asof} ${fmtDate(latest.date)}</span> · <span>${t().updated} ${gen.toLocaleString(t().locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>`;
     const cmp = [["prev", "previous_close"], ["week", "one_week_ago"], ["month", "one_month_ago"], ["year", "one_year_ago"]];
     document.getElementById("compare").innerHTML = cmp.map(([k, f]) => {
       const v = latest[f]; const zz = v == null ? null : zoneOf(v);
-      return `<div>${t()[k]}<b>${fmt(v)}</b>${zz ? `<span class="dot" style="background:${css(zz.v)};width:7px;height:7px;margin-right:4px"></span>${zz[lang]}` : ""}</div>`;
+      return `<div><span class="cl">${t()[k]}</span><b>${fmt(v)}</b>${zz ? `<span class="zn"><span class="dot" style="background:${css(zz.v)};width:7px;height:7px"></span>${zz[lang]}</span>` : ""}</div>`;
     }).join("");
     drawGauge();
   }
