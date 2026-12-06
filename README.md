@@ -9,6 +9,8 @@ ile otomatik güncellenir.
 A daily 0–100 market sentiment gauge for Borsa Istanbul, built on the CNN Fear & Greed design
 from free, open data and refreshed every trading day by GitHub Actions.
 
+**▶ Canlı gösterge / Live dashboard: https://ozanbayhan.github.io/bist-fear-greed-index/**
+
 ```
 0 ──────── 25 ──────── 45 ──── 55 ──────── 75 ──────── 100
  Aşırı Korku │   Korku   │ Nötr │ Açgözlülük │ Aşırı Açgözlülük

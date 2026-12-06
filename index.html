@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIST Korku & Açgözlülük Endeksi · BIST Fear & Greed Index</title>
+<meta name="description" content="Borsa İstanbul için günlük 0–100 piyasa duyarlılığı göstergesi. Açık veri, açık kaynak, her iş günü otomatik güncellenir.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BIST Korku & Açgözlülük Endeksi">
+<meta property="og:description" content="Borsa İstanbul için günlük 0–100 piyasa duyarlılığı göstergesi. 7 bileşen, 2018'den bugüne geçmiş, açık kaynak.">
+<meta property="og:url" content="https://ozanbayhan.github.io/bist-fear-greed-index/">
+<meta property="og:image" content="https://ozanbayhan.github.io/bist-fear-greed-index/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M10 70a40 40 0 0 1 80 0' fill='none' stroke='%23dc3c3d' stroke-width='14'/><path d='M50 70L74 40' stroke='%23191919' stroke-width='8' stroke-linecap='round'/></svg>">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --border: #e4e4e0;
+  --text: #191919;
+  --text-2: #666666;
+  --grid: #ececec;
+  --z0: #dc3c3d;  /* extreme fear */
+  --z1: #f18a59;  /* fear */
+  --z2: #b4b4b4;  /* neutral */
+  --z3: #6fa8ea;  /* greed */
+  --z4: #257de0;  /* extreme greed */
+  --line: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface: #191919;
+    --border: #2c2c2c;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #2a2a2a;
+    --z0: #eb6263;
+    --z1: #f18a59;
+    --z2: #6b6b6b;
+    --z3: #5f9de6;
+    --z4: #338ced;
+    --line: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 14px; }
+.sub { color: var(--text-2); margin: 4px 0 0; }
+.lang { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.lang button, .ranges button {
+  background: var(--surface); color: var(--text-2); border: 0; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.lang button[aria-pressed="true"], .ranges button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.gauge-card { text-align: center; }
+.gauge { width: 100%; max-width: 380px; display: block; margin: 0 auto; }
+.value { font-size: 56px; font-weight: 700; line-height: 1; margin-top: -8px; font-variant-numeric: tabular-nums; }
+.label { font-size: 18px; font-weight: 600; margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.asof { color: var(--text-2); font-size: 13px; margin-top: 6px; }
+.compare { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+.compare div { font-size: 12px; color: var(--text-2); }
+.compare b { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+.comp { display: grid; grid-template-columns: 128px 1fr 40px; align-items: center; gap: 10px; padding: 7px 0; cursor: default; }
+.comp .name { font-size: 13px; }
+.comp .track { position: relative; height: 10px; background: var(--grid); border-radius: 5px; }
+.comp .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+.comp .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--text-2); opacity: .5; }
+.comp .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; }
+.comp-note { color: var(--text-2); font-size: 12px; margin: 10px 0 0; }
+.hist-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.hist-head h2 { margin: 0; }
+.ranges { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.chart-box { position: relative; }
+#chart { width: 100%; height: 300px; display: block; touch-action: pan-y; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; display: none;
+}
+.tip b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 8px; border-radius: 2px; display: inline-block; }
+details { margin-top: 12px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-2); }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-2); font-weight: 500; }
+.table-scroll { max-height: 320px; overflow: auto; }
+footer { color: var(--text-2); font-size: 12px; margin-top: 24px; line-height: 1.7; }
+footer a, .sub a { color: inherit; }
+.err { color: var(--z0); }
+.full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">BIST Korku & Açgözlülük Endeksi</h1>
+      <p class="sub" data-i18n="subtitle">Borsa İstanbul için günlük 0–100 piyasa duyarlılığı göstergesi</p>
+    </div>
+    <div class="lang" role="group" aria-label="Dil / Language">
+      <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card gauge-card" aria-live="polite">
+      <svg class="gauge" id="gauge" viewBox="-12 0 344 190" role="img" aria-label=""></svg>
+      <div class="value" id="value">–</div>
+      <div class="label" id="label"><span class="dot"></span><span>…</span></div>
+      <div class="asof" id="asof"></div>
+      <div class="compare" id="compare"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="components">Bileşenler</h2>
+      <div id="components"></div>
+      <p class="comp-note" data-i18n="compNote">Her bileşen kendi son ~2 yıllık geçmişine göre yüzdelik dilimdir. 50 çizgisinin solu korku, sağı açgözlülük yönündedir. Endeks yedi bileşenin eşit ağırlıklı ortalamasıdır.</p>
+    </section>
+
+    <section class="card full">
+      <div class="hist-head">
+        <h2 data-i18n="history">Geçmiş</h2>
+        <div class="ranges" role="group" aria-label="Range">
+          <button type="button" data-range="3">3A</button>
+          <button type="button" data-range="12" aria-pressed="true">1Y</button>
+          <button type="button" data-range="36">3Y</button>
+          <button type="button" data-range="0" data-i18n="all">Tümü</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <svg id="chart" role="img" aria-label=""></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <details>
+        <summary data-i18n="tableView">Tablo görünümü (son 30 iş günü)</summary>
+        <div class="table-scroll"><table id="table"></table></div>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    <div data-i18n-html="footer1">Veri her iş günü 19:00 (İstanbul) civarında GitHub Actions ile güncellenir. Kaynak: Yahoo Finance (gecikmeli, resmi olmayan).</div>
+    <div data-i18n-html="footer2"><b>Yatırım tavsiyesi değildir.</b> Bu bir duyarlılık göstergesidir, alım-satım sinyali değildir.</div>
+    <div><a href="https://github.com/ozanbayhan/bist-fear-greed-index" data-i18n="source">Kaynak kod ve metodoloji (GitHub)</a> · <a href="data/latest.json">latest.json</a> · <a href="data/history.csv">history.csv</a></div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const RAW = "https://raw.githubusercontent.com/ozanbayhan/bist-fear-greed-index/main/";
+  const ZONES = [
+    { key: "extreme_fear", max: 25, tr: "Aşırı Korku", en: "Extreme Fear", v: "--z0" },
+    { key: "fear", max: 45, tr: "Korku", en: "Fear", v: "--z1" },
+    { key: "neutral", max: 55, tr: "Nötr", en: "Neutral", v: "--z2" },
+    { key: "greed", max: 75, tr: "Açgözlülük", en: "Greed", v: "--z3" },
+    { key: "extreme_greed", max: 100, tr: "Aşırı Açgözlülük", en: "Extreme Greed", v: "--z4" },
+  ];
+  const COMPONENTS = {
+    momentum: { tr: "Momentum", en: "Momentum" },
+    strength: { tr: "Hisse gücü", en: "Strength" },
+    breadth: { tr: "Piyasa genişliği", en: "Breadth" },
+    volatility: { tr: "Volatilite", en: "Volatility" },
+    safe_haven: { tr: "Güvenli liman", en: "Safe haven" },
+    currency: { tr: "Kur baskısı", en: "Currency" },
+    bank_appetite: { tr: "Banka iştahı", en: "Bank appetite" },
+  };
+  const COMP_HINT = {
+    momentum: { tr: "BIST 100'ün 125 günlük ortalamasından uzaklığı", en: "BIST 100 distance from its 125-day average" },
+    strength: { tr: "52 haftalık zirvedeki hisseler − dipteki hisseler", en: "Stocks at 52-week highs minus lows" },
+    breadth: { tr: "Yükselen − düşen hisselerdeki TL hacim", en: "TRY volume in advancers minus decliners" },
+    volatility: { tr: "21 günlük gerçekleşen oynaklık (ters)", en: "21-day realized volatility (inverted)" },
+    safe_haven: { tr: "BIST 100 getirisi − TL bazlı altın getirisi (20 gün)", en: "BIST 100 minus gold-in-TRY return (20d)" },
+    currency: { tr: "USD/TRY 20 günlük değişimi (ters)", en: "20-day USD/TRY change (inverted)" },
+    bank_appetite: { tr: "BIST Banka − BIST 100 getirisi (20 gün)", en: "BIST Banks minus BIST 100 return (20d)" },
+  };
+  const I18N = {
+    tr: {
+      title: "BIST Korku & Açgözlülük Endeksi",
+      subtitle: "Borsa İstanbul için günlük 0–100 piyasa duyarlılığı göstergesi",
+      components: "Bileşenler", history: "Geçmiş", all: "Tümü",
+      compNote: "Her bileşen kendi son ~2 yıllık geçmişine göre yüzdelik dilimdir. 50 çizgisinin solu korku, sağı açgözlülük yönündedir. Endeks yedi bileşenin eşit ağırlıklı ortalamasıdır.",
+      tableView: "Tablo görünümü (son 30 iş günü)",
+      footer1: "Veri her iş günü 19:00 (İstanbul) civarında GitHub Actions ile güncellenir. Kaynak: Yahoo Finance (gecikmeli, resmi olmayan).",
+      footer2: "<b>Yatırım tavsiyesi değildir.</b> Bu bir duyarlılık göstergesidir, alım-satım sinyali değildir.",
+      source: "Kaynak kod ve metodoloji (GitHub)",
+      asof: "Kapanış verisi", updated: "güncellendi",
+      prev: "Önceki gün", week: "1 hafta önce", month: "1 ay önce", year: "1 yıl önce",
+      date: "Tarih", index: "Endeks", label: "Durum",
+      ranges: { 3: "3A", 12: "1Y", 36: "3Y" },
+      error: "Veri yüklenemedi. Lütfen sayfayı yenileyin.",
+      chartAria: "Endeksin zaman içindeki seyri", gaugeAria: "Güncel endeks değeri",
+      locale: "tr-TR",
+    },
+    en: {
+      title: "BIST Fear & Greed Index",
+      subtitle: "A daily 0–100 market sentiment gauge for Borsa Istanbul",
+      components: "Components", history: "History", all: "All",
+      compNote: "Each component is a percentile of its own trailing ~2-year history. Left of 50 leans fear, right leans greed. The index is the equal-weighted mean of all seven.",
+      tableView: "Table view (last 30 trading days)",
+      footer1: "Updated every trading day around 19:00 Istanbul time by GitHub Actions. Source: Yahoo Finance (delayed, unofficial).",
+      footer2: "<b>Not investment advice.</b> This is a sentiment gauge, not a trading signal.",
+      source: "Source code and methodology (GitHub)",
+      asof: "Close of", updated: "updated",
+      prev: "Previous close", week: "1 week ago", month: "1 month ago", year: "1 year ago",
+      date: "Date", index: "Index", label: "Reading",
+      ranges: { 3: "3M", 12: "1Y", 36: "3Y" },
+      error: "Could not load data. Please refresh.",
+      chartAria: "Index over time", gaugeAria: "Current index value",
+      locale: "en-GB",
+    },
+  };
+
+  let lang = new URLSearchParams(location.search).get("lang") === "en" || localStorage.getItem("fgi-lang") === "en" ? "en" : "tr";
+  let range = 12;
+  let latest = null, rows = [];
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const zoneOf = (x) => ZONES.find((z) => x < z.max) || ZONES[ZONES.length - 1];
+  const zoneByKey = (k) => ZONES.find((z) => z.key === k);
+  const t = () => I18N[lang];
+  const fmt = (x) => x == null || isNaN(x) ? "–" : x.toLocaleString(t().locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmtDate = (s, opts) => new Date(s + "T12:00:00Z").toLocaleDateString(t().locale, opts || { day: "numeric", month: "long", year: "numeric" });
+  const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+  async function get(path, type) {
+    const tryOne = async (url) => { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return type === "json" ? r.json() : r.text(); };
+    try { return await tryOne(path); } catch { return tryOne(RAW + path); }
+  }
+
+  function parseCsv(text) {
+    const [head, ...lines] = text.trim().split(/\r?\n/);
+    const cols = head.split(",");
+    return lines.map((l) => {
+      const v = l.split(","), o = {};
+      cols.forEach((c, i) => { o[c] = c === "date" || c === "label" ? v[i] : (v[i] === "" ? null : +v[i]); });
+      return o;
+    }).filter((r) => r.index != null);
+  }
+
+  // ---------- Gauge ----------
+  function drawGauge() {
+    const g = document.getElementById("gauge");
+    g.innerHTML = "";
+    g.setAttribute("aria-label", `${t().gaugeAria}: ${fmt(latest.value)}`);
+    const cx = 160, cy = 165, R = 130, w = 26;
+    const pt = (v, r) => { const a = Math.PI * (1 - v / 100); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
+    let from = 0;
+    ZONES.forEach((z) => {
+      const gap = 0.6; // surface gap between segments
+      const a0 = from + (from ? gap : 0), a1 = z.max - (z.max < 100 ? gap : 0);
+      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+      const active = latest.value >= from && (latest.value < z.max || z.max === 100);
+      g.appendChild(svgEl("path", {
+        d: `M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}`, fill: "none", stroke: css(z.v),
+        "stroke-width": w, opacity: active ? 1 : 0.35,
+      }));
+      from = z.max;
+    });
+    [0, 25, 45, 55, 75, 100].forEach((v) => {
+      const [x, y] = pt(v, R + w / 2 + 10);
+      const tx = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 10, fill: css("--text-2") });
+      tx.textContent = v; g.appendChild(tx);
+    });
+    const [nx, ny] = pt(latest.value, R - w / 2 - 8);
+    g.appendChild(svgEl("line", { x1: cx, y1: cy, x2: nx, y2: ny, stroke: css("--line"), "stroke-width": 4, "stroke-linecap": "round" }));
+    g.appendChild(svgEl("circle", { cx, cy, r: 8, fill: css("--line") }));
+  }
+
+  function renderHero() {
+    const z = zoneByKey(latest.label) || zoneOf(latest.value);
+    document.getElementById("value").textContent = fmt(latest.value);
+    const lab = document.getElementById("label");
+    lab.querySelector(".dot").style.background = css(z.v);
+    lab.lastElementChild.textContent = z[lang];
+    const gen = new Date(latest.generated_at);
+    document.getElementById("asof").textContent =
+      `${t().asof} ${fmtDate(latest.date)} · ${t().updated} ${gen.toLocaleString(t().locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+    const cmp = [["prev", "previous_close"], ["week", "one_week_ago"], ["month", "one_month_ago"], ["year", "one_year_ago"]];
+    document.getElementById("compare").innerHTML = cmp.map(([k, f]) => {
+      const v = latest[f]; const zz = v == null ? null : zoneOf(v);
+      return `<div>${t()[k]}<b>${fmt(v)}</b>${zz ? `<span class="dot" style="background:${css(zz.v)};width:7px;height:7px;margin-right:4px"></span>${zz[lang]}` : ""}</div>`;
+    }).join("");
+    drawGauge();
+  }
+
+  function renderComponents() {
+    const box = document.getElementById("components");
+    box.innerHTML = Object.entries(latest.components).map(([k, v]) => {
+      const z = zoneOf(v ?? 50);
+      return `<div class="comp" title="${COMP_HINT[k]?.[lang] ?? ""}">
+        <span class="name">${COMPONENTS[k]?.[lang] ?? k}</span>
+        <span class="track"><span class="fill" style="width:${v ?? 0}%;background:${css(z.v)}"></span><span class="mid"></span></span>
+        <span class="num">${fmt(v)}</span></div>`;
+    }).join("");
+  }
+
+  // ---------- History chart ----------
+  function sliceRows() {
+    if (!range) return rows;
+    const end = new Date(rows[rows.length - 1].date);
+    end.setMonth(end.getMonth() - range);
+    const cut = end.toISOString().slice(0, 10);
+    return rows.filter((r) => r.date >= cut);
+  }
+
+  function renderChart() {
+    const svg = document.getElementById("chart");
+    const tip = document.getElementById("tip");
+    const W = svg.clientWidth || 900, H = svg.clientHeight || 300;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("aria-label", t().chartAria);
+    svg.innerHTML = "";
+    const m = { l: 34, r: 12, t: 8, b: 26 };
+    const data = sliceRows();
+    const x0 = +new Date(data[0].date), x1 = +new Date(data[data.length - 1].date);
+    const X = (d) => m.l + ((+new Date(d) - x0) / Math.max(1, x1 - x0)) * (W - m.l - m.r);
+    const Y = (v) => m.t + (1 - v / 100) * (H - m.t - m.b);
+
+    // zone bands (recessive)
+    let lo = 0;
+    ZONES.forEach((z) => {
+      svg.appendChild(svgEl("rect", { x: m.l, y: Y(z.max), width: W - m.l - m.r, height: Y(lo) - Y(z.max), fill: css(z.v), opacity: 0.1 }));
+      lo = z.max;
+    });
+    [0, 25, 50, 75, 100].forEach((v) => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: css("--grid"), "stroke-width": 1 }));
+      const tx = svgEl("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--text-2") });
+      tx.textContent = v; svg.appendChild(tx);
+    });
+    // x ticks
+    const spanDays = (x1 - x0) / 864e5;
+    const ticks = [];
+    const d = new Date(data[0].date); d.setDate(1);
+    const stepMonths = spanDays > 1500 ? 12 : spanDays > 500 ? 6 : spanDays > 200 ? 2 : 1;
+    if (stepMonths === 12) d.setMonth(0);
+    while (+d <= x1) { if (+d >= x0) ticks.push(new Date(d)); d.setMonth(d.getMonth() + stepMonths); }
+    const minGap = 64; let lastX = -Infinity;
+    ticks.forEach((td) => {
+      const iso = td.toISOString().slice(0, 10);
+      if (X(iso) - lastX < minGap || X(iso) > W - m.r - 18) return;
+      lastX = X(iso);
+      const _iso = td.toISOString().slice(0, 10);
+      const tx = svgEl("text", { x: X(iso), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: css("--text-2") });
+      tx.textContent = stepMonths === 12 ? td.getFullYear() : td.toLocaleDateString(t().locale, { month: "short", year: "2-digit" });
+      svg.appendChild(tx);
+    });
+    // line
+    const path = data.map((r, i) => `${i ? "L" : "M"}${X(r.date).toFixed(1)} ${Y(r.index).toFixed(1)}`).join("");
+    svg.appendChild(svgEl("path", { d: path, fill: "none", stroke: css("--line"), "stroke-width": 2, "stroke-linejoin": "round" }));
+    // last point marker + direct label
+    const last = data[data.length - 1];
+    svg.appendChild(svgEl("circle", { cx: X(last.date), cy: Y(last.index), r: 4.5, fill: css(zoneOf(last.index).v), stroke: css("--surface"), "stroke-width": 2 }));
+
+    // crosshair
+    const cross = svgEl("line", { y1: m.t, y2: H - m.b, stroke: css("--text-2"), "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" });
+    const dot = svgEl("circle", { r: 5, stroke: css("--surface"), "stroke-width": 2, visibility: "hidden" });
+    svg.append(cross, dot);
+    const hit = svgEl("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: "transparent" });
+    svg.appendChild(hit);
+    const move = (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+      const target = x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0);
+      let bi = 0, bd = Infinity;
+      for (let i = 0; i < data.length; i++) { const dd = Math.abs(+new Date(data[i].date) - target); if (dd < bd) { bd = dd; bi = i; } }
+      const r = data[bi], z = zoneOf(r.index), cx = X(r.date), cy = Y(r.index);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("fill", css(z.v)); dot.setAttribute("visibility", "visible");
+      tip.innerHTML = `${fmtDate(r.date)}<br><b>${fmt(r.index)}</b> · <span class="dot" style="background:${css(z.v)};width:8px;height:8px"></span> ${z[lang]}`;
+      tip.style.display = "block";
+      const tw = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(cx - tw / 2, 0), rect.width - tw) + "px";
+      tip.style.top = Math.max(cy - 62, 0) + "px";
+    };
+    const leave = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+    hit.addEventListener("mousemove", move); hit.addEventListener("touchmove", move, { passive: true }); hit.addEventListener("touchstart", move, { passive: true });
+    hit.addEventListener("mouseleave", leave); hit.addEventListener("touchend", leave);
+
+    document.getElementById("legend").innerHTML = ZONES.map((z, i) =>
+      `<span><i style="background:${css(z.v)}"></i>${z[lang]} (${i ? ZONES[i - 1].max : 0}–${z.max})</span>`).join("");
+  }
+
+  function renderTable() {
+    const last30 = rows.slice(-30).reverse();
+    const keys = Object.keys(COMPONENTS);
+    document.getElementById("table").innerHTML =
+      `<thead><tr><th>${t().date}</th><th>${t().index}</th><th>${t().label}</th>${keys.map((k) => `<th>${COMPONENTS[k][lang]}</th>`).join("")}</tr></thead><tbody>` +
+      last30.map((r) => `<tr><td>${fmtDate(r.date, { day: "2-digit", month: "2-digit", year: "numeric" })}</td><td><b>${fmt(r.index)}</b></td><td>${(zoneByKey(r.label) || zoneOf(r.index))[lang]}</td>${keys.map((k) => `<td>${fmt(r[k])}</td>`).join("")}</tr>`).join("") +
+      "</tbody>";
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = `${t().title} · ${lang === "tr" ? I18N.en.title : I18N.tr.title}`;
+    document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = t()[e.dataset.i18n]; });
+    document.querySelectorAll("[data-i18n-html]").forEach((e) => { e.innerHTML = t()[e.dataset.i18nHtml]; });
+    document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+    document.querySelectorAll("[data-range]").forEach((b) => { if (+b.dataset.range) b.textContent = t().ranges[b.dataset.range]; });
+  }
+
+  function renderAll() {
+    applyLang();
+    if (!latest) return;
+    renderHero(); renderComponents();
+    if (rows.length) { renderChart(); renderTable(); }
+  }
+
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+    lang = b.dataset.lang; localStorage.setItem("fgi-lang", lang); renderAll();
+  }));
+  document.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => {
+    range = +b.dataset.range;
+    document.querySelectorAll("[data-range]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    renderChart();
+  }));
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => rows.length && renderChart(), 120); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+
+  async function load() {
+    try {
+      const [j, csv] = await Promise.all([get("data/latest.json", "json"), get("data/history.csv", "text")]);
+      latest = j; rows = parseCsv(csv);
+      renderAll();
+    } catch (e) {
+      applyLang();
+      document.getElementById("value").innerHTML = `<span class="err" style="font-size:16px">${t().error}</span>`;
+    }
+  }
+  applyLang();
+  load();
+  // Data refreshes once per trading day; re-check every 30 minutes for an open tab.
+  setInterval(load, 30 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
