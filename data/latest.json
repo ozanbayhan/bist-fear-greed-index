@@ -1,22 +1,22 @@
 {
-  "date": "2026-12-09",
-  "value": 21.5,
+  "date": "2026-12-11",
+  "value": 20.0,
   "label": "extreme_fear",
   "label_tr": "Aşırı Korku",
   "label_en": "Extreme Fear",
-  "previous_close": 20.8,
-  "one_week_ago": 29.1,
-  "one_month_ago": 30.5,
-  "one_year_ago": 75.1,
+  "previous_close": 25.4,
+  "one_week_ago": 23.5,
+  "one_month_ago": 29.3,
+  "one_year_ago": 71.8,
   "components": {
-    "momentum": 3.3,
+    "momentum": 2.9,
     "strength": null,
-    "breadth": 0.7,
-    "volatility": 49.9,
-    "safe_haven": 41.6,
-    "currency": 25.9,
-    "bank_appetite": 7.8
+    "breadth": 0.1,
+    "volatility": 54.1,
+    "safe_haven": 30.3,
+    "currency": 17.6,
+    "bank_appetite": 15.2
   },
-  "generated_at": "2026-12-10T06:12:26+00:00",
+  "generated_at": "2026-12-11T07:59:59+00:00",
   "version": "0.1.0"
 }
