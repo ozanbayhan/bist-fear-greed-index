@@ -11,12 +11,12 @@
   "components": {
     "momentum": 7.6,
     "strength": 2.1,
-    "breadth": 11.2,
+    "breadth": 11.0,
     "volatility": 45.3,
-    "safe_haven": 28.3,
-    "currency": 29.1,
+    "safe_haven": 28.1,
+    "currency": 29.5,
     "bank_appetite": 7.4
   },
-  "generated_at": "2026-12-18T20:27:18+00:00",
+  "generated_at": "2026-12-21T22:55:22+00:00",
   "version": "0.1.0"
 }
