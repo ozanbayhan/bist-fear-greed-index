@@ -1,22 +1,22 @@
 {
-  "date": "2026-12-21",
-  "value": 28.6,
+  "date": "2026-12-23",
+  "value": 29.7,
   "label": "fear",
   "label_tr": "Korku",
   "label_en": "Fear",
-  "previous_close": 18.7,
-  "one_week_ago": 19.8,
-  "one_month_ago": 34.7,
-  "one_year_ago": 69.2,
+  "previous_close": 23.9,
+  "one_week_ago": 21.3,
+  "one_month_ago": 38.4,
+  "one_year_ago": 64.2,
   "components": {
-    "momentum": 8.8,
-    "strength": 4.9,
-    "breadth": 16.0,
-    "volatility": 53.5,
+    "momentum": 8.0,
+    "strength": 6.1,
+    "breadth": 33.2,
+    "volatility": 52.7,
     "safe_haven": 52.9,
-    "currency": 55.7,
-    "bank_appetite": 8.6
+    "currency": 33.6,
+    "bank_appetite": 21.5
   },
-  "generated_at": "2026-12-23T21:13:06+00:00",
+  "generated_at": "2026-12-24T21:13:49+00:00",
   "version": "0.1.0"
 }
